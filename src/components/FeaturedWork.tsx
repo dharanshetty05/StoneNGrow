@@ -1,29 +1,10 @@
-
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useMotionValueEvent,
-  useTransform,
-} from "framer-motion";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  MoveHorizontal,
-} from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type PointerEvent,
-  type KeyboardEvent,
-} from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useMotionValueEvent, useTransform } from "framer-motion";
+import { ArrowRight, ChevronLeft, ChevronRight, MoveHorizontal } from "lucide-react";
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
 
 /* ========================================================================== */
 /* TYPES                                                                      */
