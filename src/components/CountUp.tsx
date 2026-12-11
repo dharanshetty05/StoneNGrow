@@ -12,7 +12,7 @@ type CountUpProps = {
 
 export default function CountUp({
   end,
-  duration = 1600,
+  duration = 1400,
   decimals = 0,
   prefix = "",
   suffix = "",
