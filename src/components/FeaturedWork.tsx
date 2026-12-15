@@ -3,24 +3,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  MoveHorizontal,
-  MapPin,
-} from "lucide-react";
-import {
-  useRef,
-  useState,
-  type PointerEvent,
-  type KeyboardEvent,
-} from "react";
+import { useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from "react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, MoveHorizontal } from "lucide-react";
 
 /* ========================================================================== */
 /* TYPES                                                                      */
 /* ========================================================================== */
+
 
 type ProjectImage = {
   src: string;
@@ -28,12 +17,9 @@ type ProjectImage = {
 };
 
 type BeforeAfterProject = {
-  number: string;
   title: string;
   description: string;
   location: string;
-  category: string;
-  type: "before-after";
   before: string;
   after: string;
 };
@@ -44,28 +30,24 @@ type GalleryProject = {
   description: string;
   location: string;
   category: string;
-  type: "gallery";
   images: ProjectImage[];
 };
 
-type Project = BeforeAfterProject | GalleryProject;
 
 /* ========================================================================== */
 /* PROJECT DATA                                                               */
 /* ========================================================================== */
 
-const projects: Project[] = [
-  {
-    number: "01",
-    title: "Modern Garden Transformation",
-    description:
-      "A tired rear garden redesigned with clean paving, structured planting and a dedicated outdoor seating area.",
-    location: "Cork",
-    category: "Garden redesign",
-    type: "before-after",
-    before: "/Projects/Modern Garden Transformation/Before.png",
-    after: "/Projects/Modern Garden Transformation/After.png",
-  },
+const featuredProject: BeforeAfterProject = {
+  title: "Modern Garden Transformation",
+  description:
+    "A tired rear garden redesigned with clean paving, structured planting and a dedicated outdoor seating area.",
+  location: "Cork",
+  before: "/Projects/Modern Garden Transformation/Before.png",
+  after: "/Projects/Modern Garden Transformation/After.png",
+};
+
+const supportingProjects: GalleryProject[] = [
   {
     number: "02",
     title: "Low-Maintenance Family Garden",
@@ -73,7 +55,6 @@ const projects: Project[] = [
       "A practical family space combining lawn, planting, natural paving and improved boundaries. Designed to give the family room to relax, play and enjoy the garden without demanding constant upkeep.",
     location: "Douglas, Cork",
     category: "Residential landscaping",
-    type: "gallery",
     images: [
       {
         src: "/Projects/Family Garden/Wide finished shot.png",
@@ -96,7 +77,6 @@ const projects: Project[] = [
       "A compact outdoor space transformed into a simple, welcoming area for relaxing and entertaining. Carefully considered paving and planting bring warmth, structure and purpose to the garden.",
     location: "Ballincollig, Cork",
     category: "Patio & planting",
-    type: "gallery",
     images: [
       {
         src: "/Projects/Compact Patio/Wide.png",
@@ -118,454 +98,326 @@ const projects: Project[] = [
 /* DESIGN TOKENS                                                              */
 /* ========================================================================== */
 
-const colors = {
-  background: "#e9e9e1",
-  surface: "#f4f1eb",
-  heading: "#25372b",
-  body: "#62695f",
-  muted: "#85877d",
-  accent: "#71836a",
-};
-
 const metadataClass =
-  "font-sans text-[9px] font-medium uppercase tracking-[0.17em] sm:text-[10px]";
-
-const headingClass =
-  "font-sans text-[clamp(2rem,3.1vw,3.25rem)] font-medium leading-[1.08] tracking-[-0.05em] text-[#25372b]";
+  "text-xs font-medium tracking-[0.12em] text-neutral-400";
 
 const bodyClass =
-  "font-sans text-[13px] leading-[1.9] text-[#62695f] sm:text-sm sm:leading-7";
-
-/* ========================================================================== */
-/* ANIMATION                                                                  */
-/* ========================================================================== */
-
-const reveal = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.75,
-      ease: [0.22, 1, 0.36, 1] as const,
-    },
-  },
-};
+  "text-sm leading-6 text-neutral-500 sm:text-[15px] sm:leading-7";
 
 /* ========================================================================== */
 /* MAIN COMPONENT                                                             */
 /* ========================================================================== */
 
 export default function FeaturedWork() {
-  const shouldReduceMotion = useReducedMotion() ?? false;
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [isVisible, setIsVisible] = useState(false);
 
-  const [featured, familyGarden, patioGarden] = projects;
+  useEffect(() => {
+    const section = sectionRef.current;
 
-  if (
-    !featured ||
-    !familyGarden ||
-    !patioGarden ||
-    featured.type !== "before-after" ||
-    familyGarden.type !== "gallery" ||
-    patioGarden.type !== "gallery"
-  ) {
-    return null;
-  }
+    if (!section) return;
 
-  const animation = shouldReduceMotion
-    ? {
-        initial: false as const,
-        whileInView: undefined,
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      {
+        threshold: 0.08,
+        rootMargin: "0px 0px -40px 0px",
       }
-    : {
-        initial: "hidden" as const,
-        whileInView: "visible" as const,
-      };
+    );
+
+    observer.observe(section);
+
+    return () => observer.disconnect();
+  }, []);
+
+  
+const revealClass = () =>
+  `transition-[opacity,transform] duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none motion-reduce:translate-y-0 motion-reduce:opacity-100 ${
+    isVisible
+      ? "translate-y-0 opacity-100"
+      : "translate-y-4 opacity-0"
+  }`;
+
 
   return (
     <section
+      ref={sectionRef}
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative overflow-hidden bg-[#e9e9e1] text-[#25372b]"
+      className="bg-[#f4f1eb] px-6 py-24 sm:px-8 sm:py-28 lg:px-12 lg:py-36"
     >
-      {/* ================================================================== */}
-      {/* SECTION INTRO                                                      */}
-      {/* ================================================================== */}
+      <div className="mx-auto max-w-[1400px]">
 
-      <div className="mx-auto max-w-[1440px] px-5 pb-12 pt-20 sm:px-8 sm:pb-16 sm:pt-28 lg:px-14 lg:pb-20 lg:pt-36">
-        <div className="grid gap-8 lg:grid-cols-[1fr_0.55fr] lg:items-end lg:gap-16">
-          <div>
-            <motion.p
-              {...animation}
-              variants={reveal}
-              className={`${metadataClass} mb-6 text-[#71836a]`}
-            >
-              A SELECTION OF OUR WORK
-            </motion.p>
+        {/* ================================================================ */}
+        {/* SECTION INTRO                                                    */}
+        {/* ================================================================ */}
 
-            <motion.h2
+        <div className="mb-12 flex flex-col justify-between gap-6 sm:mb-16 lg:flex-row lg:items-end lg:gap-12">
+
+          <div className="max-w-2xl">
+            <h2
               id="projects-heading"
-              {...animation}
-              variants={reveal}
-              className="max-w-3xl font-sans text-[clamp(3rem,6vw,6rem)] font-medium leading-[0.98] tracking-[-0.065em] text-[#25372b]"
+              className={`mt-6 max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.045em] text-neutral-900 transition-all duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:text-5xl lg:text-[4.1rem] ${
+                isVisible
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none`}
+              style={{ transitionDelay: "100ms" }}
             >
-              Gardens shaped
-              <br />
-              around{" "}
-              <span className="font-medium italic text-[#71836a]">
-                living.
-              </span>
-            </motion.h2>
+              Beautiful outdoor spaces, thoughtfully created.
+            </h2>
           </div>
 
-          <motion.div
-            {...animation}
-            variants={reveal}
-            className="flex flex-col gap-5 lg:pb-2"
+          <p
+            className={`max-w-sm text-[15px] leading-7 text-neutral-600 transition-all duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:text-base sm:leading-8 ${
+              isVisible
+                ? "translate-y-0 opacity-100"
+                : "translate-y-4 opacity-0"
+            } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none`}
+            style={{ transitionDelay: "250ms" }}
           >
-            <div className="h-px w-12 bg-[#71836a]" />
-
-            <p className="max-w-md font-sans text-[13px] leading-[1.9] text-[#62695f] sm:text-sm sm:leading-8">
-              Every outdoor space has its own character. Explore a selection
-              of garden transformations shaped by thoughtful design,
-              considered materials and an appreciation for the outdoors.
-            </p>
-
-            <div className="flex items-center gap-3">
-              <span className="h-px w-7 bg-[#71836a]" />
-              <span className={metadataClass}>
-                THREE RECENT PROJECTS
-              </span>
-            </div>
-          </motion.div>
+            Take a look at some of the gardens we've transformed across Cork.
+          </p>
         </div>
-      </div>
 
-      {/* ================================================================== */}
-      {/* PROJECT 01                                                         */}
-      {/* ================================================================== */}
+        {/* ================================================================ */}
+        {/* FEATURED PROJECT                                                 */}
+        {/* ================================================================ */}
 
-      <ProjectSection
-        number={featured.number}
-        category={featured.category}
-        location={featured.location}
-        title={featured.title}
-        description={featured.description}
-        layout="image-first"
-      >
-        <BeforeAfter
-          before={featured.before}
-          after={featured.after}
-          reducedMotion={shouldReduceMotion}
-        />
-      </ProjectSection>
-
-      {/* ================================================================== */}
-      {/* PROJECT 02                                                         */}
-      {/* ================================================================== */}
-
-      <ProjectSection
-        number={familyGarden.number}
-        category={familyGarden.category}
-        location={familyGarden.location}
-        title={familyGarden.title}
-        description={familyGarden.description}
-        layout="image-first"
-      >
-        <ProjectGallery
-          images={familyGarden.images}
-          label={familyGarden.title}
-        />
-      </ProjectSection>
-
-      {/* ================================================================== */}
-      {/* PROJECT 03                                                         */}
-      {/* ================================================================== */}
-
-      <ProjectSection
-        number={patioGarden.number}
-        category={patioGarden.category}
-        location={patioGarden.location}
-        title={patioGarden.title}
-        description={patioGarden.description}
-        layout="image-last"
-      >
-        <ProjectGallery
-          images={patioGarden.images}
-          label={patioGarden.title}
-        />
-      </ProjectSection>
-
-      {/* ================================================================== */}
-      {/* CLOSING CTA                                                        */}
-      {/* ================================================================== */}
-
-      <div className="mx-auto max-w-[1440px] px-5 pb-24 pt-16 sm:px-8 sm:pb-28 lg:px-14 lg:pb-36 lg:pt-24">
-        <motion.div
-          {...animation}
-          variants={reveal}
-          className="border-t border-[#25372b]/15 pt-10 sm:pt-12"
+        <article
+          className={`border-t border-neutral-900/15 pt-5 ${revealClass()}`}
         >
-          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
-            <div>
-              <p className={`${metadataClass} mb-5 text-[#71836a]`}>
-                YOUR OUTDOOR SPACE
+
+          {/* Project layout */}
+
+          <div className="grid items-center gap-8 lg:grid-cols-[1.55fr_0.75fr] lg:gap-14 xl:gap-20">
+
+            <BeforeAfter
+              before={featuredProject.before}
+              after={featuredProject.after}
+            />
+
+            {/* Project information */}
+
+            <div className="flex flex-col lg:py-8">
+              <h3 className="mt-4 max-w-md text-2xl font-semibold leading-tight tracking-[-0.035em] text-neutral-900 sm:text-3xl lg:text-[2.5rem]">
+                {featuredProject.title}
+              </h3>
+
+              <p className={`mt-5 max-w-md ${bodyClass}`}>
+                {featuredProject.description}
               </p>
 
-              <h3 className="max-w-xl font-sans text-[clamp(2rem,3.8vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.05em] text-[#25372b]">
-                Have a garden in mind?
-                <br />
-                <span className="italic text-[#71836a]">
-                  Let&apos;s shape it.
+              <div className="mt-8 flex items-center gap-3 border-t border-neutral-900/15 pt-5">
+
+                <span className={metadataClass}>
+                  {featuredProject.location}
                 </span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        {/* ================================================================ */}
+        {/* SUPPORTING PROJECTS                                              */}
+        {/* ================================================================ */}
+
+        <div className="mt-16 border-t border-neutral-900/15 pt-7 sm:mt-20 sm:pt-9 lg:mt-24">
+
+          {/* Supporting projects heading */}
+
+          <div
+            className={`mb-8 flex items-end justify-between gap-4 ${revealClass()}`}
+          >
+            <div>
+              <h3 className="mt-3 text-2xl font-semibold tracking-[-0.035em] text-neutral-900 sm:text-3xl">
+                More completed projects.
               </h3>
             </div>
-
-            <Link
-              href="/work"
-              className="group inline-flex min-h-12 items-center gap-5 self-start border-b border-[#25372b]/35 pb-2 font-sans text-[13px] font-medium text-[#25372b] transition-colors duration-300 hover:border-[#71836a] hover:text-[#71836a] sm:self-auto"
-            >
-              Explore our work
-
-              <ArrowRight
-                size={17}
-                strokeWidth={1.5}
-                className="transition-transform duration-300 group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Link>
           </div>
-        </motion.div>
+
+          {/* Project grid */}
+
+          <div className="grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-12">
+            {supportingProjects.map((project, index) => (
+              <article
+                key={project.number}
+                className={`min-w-0 ${revealClass()}`}
+                style={{
+                  transitionDelay: `${350 + index * 130}ms`,
+                }}
+              >
+                <ProjectGallery project={project} />
+
+                {/* Project information */}
+
+                <div className="mt-5">
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span className={metadataClass}>
+                      {project.category}
+                    </span>
+
+                    <span className={metadataClass}>
+                      {project.number}
+                    </span>
+                  </div>
+
+                  <h4 className="text-2xl font-semibold leading-tight tracking-[-0.035em] text-neutral-900">
+                    {project.title}
+                  </h4>
+
+                  <p className={`mt-3 max-w-lg ${bodyClass}`}>
+                    {project.description}
+                  </p>
+
+                  <div className="mt-5 flex items-center gap-2">
+                    <span className={metadataClass}>
+                      {project.location}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        {/* ================================================================ */}
+        {/* EXPLORE ALL PROJECTS                                             */}
+        {/* ================================================================ */}
+
+
+{/* CLOSING CTA */}
+
+<div className="mt-16 border-t border-neutral-900/15 pt-10 sm:pt-12">
+  <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+    <div>
+      <h3 className="max-w-xl text-3xl font-semibold leading-[1.08] tracking-[-0.045em] text-neutral-900 sm:text-4xl">
+        Have a garden in mind?
+        <br />
+        <span className="italic text-neutral-500">
+          Let's shape it.
+        </span>
+      </h3>
+    </div>
+
+    <Link
+      href="/work"
+      className="group inline-flex min-h-12 items-center gap-5 self-start border-b border-neutral-900/35 pb-2 text-sm font-medium text-neutral-900 transition-colors duration-300 hover:border-neutral-900 hover:text-neutral-500 sm:self-auto"
+    >
+      Explore our work
+
+      <ArrowUpRight
+        size={17}
+        strokeWidth={1.5}
+        className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+        aria-hidden="true"
+      />
+    </Link>
+  </div>
+</div>
+
       </div>
     </section>
   );
 }
 
 /* ========================================================================== */
-/* REUSABLE PROJECT SECTION                                                  */
-/* ========================================================================== */
-
-function ProjectSection({
-  number,
-  category,
-  location,
-  title,
-  description,
-  layout,
-  children,
-}: {
-  number: string;
-  category: string;
-  location: string;
-  title: string;
-  description: string;
-  layout: "image-first" | "image-last";
-  children: React.ReactNode;
-}) {
-  const shouldReduceMotion = useReducedMotion() ?? false;
-
-  const textContent = (
-    <div className="flex flex-col justify-center">
-      <div className="mb-7 h-px w-12 bg-[#71836a] sm:mb-9" />
-
-      <p className={`${metadataClass} mb-5 text-[#71836a]`}>
-        {category}
-      </p>
-
-      <h3 className={headingClass}>
-        {title}
-      </h3>
-
-      <p className={`mt-5 max-w-md ${bodyClass}`}>
-        {description}
-      </p>
-
-      <div className="mt-8 flex items-center gap-3 border-t border-[#25372b]/15 pt-5">
-        <MapPin
-          size={13}
-          strokeWidth={1.5}
-          className="text-[#71836a]"
-          aria-hidden="true"
-        />
-
-        <span className={`${metadataClass} text-[#777a70]`}>
-          {location}
-        </span>
-      </div>
-    </div>
-  );
-
-  const imageContent = (
-    <div className="min-w-0">
-      {children}
-    </div>
-  );
-
-  return (
-    <motion.article
-      initial={shouldReduceMotion ? false : "hidden"}
-      whileInView={shouldReduceMotion ? undefined : "visible"}
-      viewport={{ once: true, amount: 0.12 }}
-      variants={reveal}
-      className="relative mx-auto max-w-[1440px] px-5 pb-20 sm:px-8 sm:pb-24 lg:px-14 lg:pb-32"
-    >
-      {/* Project metadata */}
-
-      <div className="mb-7 flex items-center justify-between gap-4 border-t border-[#25372b]/15 pt-5 sm:mb-10">
-        <div className="flex items-center gap-4">
-          <span className={`${metadataClass} text-[#71836a]`}>
-            PROJECT {number}
-          </span>
-
-          <span className="h-3 w-px bg-[#25372b]/20" />
-
-          <span className={`${metadataClass} hidden text-[#85877d] sm:inline`}>
-            {category}
-          </span>
-        </div>
-
-        <span className={`${metadataClass} text-[#85877d]`}>
-          {number} / 03
-        </span>
-      </div>
-
-      {/* Main project layout */}
-
-      <div
-        className={`grid items-center gap-9 lg:grid-cols-[1.45fr_0.55fr] lg:gap-16 xl:gap-20 ${
-          layout === "image-last"
-            ? "lg:grid-cols-[0.55fr_1.45fr]"
-            : ""
-        }`}
-      >
-        {layout === "image-first" ? (
-          <>
-            {imageContent}
-            {textContent}
-          </>
-        ) : (
-          <>
-            {textContent}
-            {imageContent}
-          </>
-        )}
-      </div>
-    </motion.article>
-  );
-}
-
-/* ========================================================================== */
-/* PROJECT IMAGE GALLERY                                                     */
+/* SUPPORTING PROJECT GALLERY                                                */
 /* ========================================================================== */
 
 function ProjectGallery({
-  images,
-  label,
+  project,
 }: {
-  images: ProjectImage[];
-  label: string;
+  project: GalleryProject;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const activeImage = images[activeIndex] ?? images[0];
+  const activeImage = project.images[activeIndex];
 
   if (!activeImage) return null;
 
   const changeImage = (direction: 1 | -1) => {
     setActiveIndex(
-      (current) => (current + direction + images.length) % images.length
+      (current) =>
+        (current + direction + project.images.length) %
+        project.images.length
     );
   };
 
   return (
-    <div className="w-full">
+    <div className="group/gallery min-w-0">
+
       {/* Main image */}
 
-      <div className="group relative aspect-[4/3] overflow-hidden bg-[#deded4] sm:aspect-[16/10]">
-        <motion.div
+      <div className="relative aspect-[4/3] overflow-hidden bg-neutral-200">
+        <Image
           key={activeImage.src}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.45 }}
-          className="absolute inset-0"
-        >
-          <Image
-            src={activeImage.src}
-            alt={activeImage.alt}
-            fill
-            priority={activeIndex === 0}
-            sizes="(max-width: 1024px) 100vw, 65vw"
-            className="object-cover transition-transform duration-700 group-hover:scale-[1.025]"
-          />
-        </motion.div>
+          src={activeImage.src}
+          alt={activeImage.alt}
+          fill
+          sizes="(max-width: 767px) 100vw, 50vw"
+          className="object-cover transition-transform duration-700 group-hover/gallery:scale-[1.025]"
+        />
 
-        <div className="absolute left-4 top-4 z-10 bg-[#25372b]/75 px-3 py-2 backdrop-blur-sm">
-          <span className="font-sans text-[9px] font-medium tracking-[0.15em] text-white">
+        {/* Image counter */}
+
+        <div className="absolute left-4 top-4 z-10 bg-neutral-900/75 px-3 py-2 backdrop-blur-sm">
+          <span className="text-[10px] font-medium tracking-[0.12em] text-white">
             {String(activeIndex + 1).padStart(2, "0")} /{" "}
-            {String(images.length).padStart(2, "0")}
+            {String(project.images.length).padStart(2, "0")}
           </span>
         </div>
 
-        {images.length > 1 && (
+        {/* Navigation */}
+
+        {project.images.length > 1 && (
           <div className="absolute bottom-4 right-4 z-10 flex items-center gap-2">
             <button
               type="button"
               onClick={() => changeImage(-1)}
-              aria-label="Previous project image"
-              className="flex h-10 w-10 items-center justify-center border border-white/70 bg-[#25372b]/70 text-white backdrop-blur-sm transition-colors hover:bg-[#25372b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label={`Previous image of ${project.title}`}
+              className="flex h-9 w-9 items-center justify-center border border-white/70 bg-neutral-900/70 text-white backdrop-blur-sm transition-colors hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
             >
-              <ChevronLeft size={17} strokeWidth={1.5} />
+              <ChevronLeft size={16} strokeWidth={1.5} />
             </button>
 
             <button
               type="button"
               onClick={() => changeImage(1)}
-              aria-label="Next project image"
-              className="flex h-10 w-10 items-center justify-center border border-white/70 bg-[#25372b]/70 text-white backdrop-blur-sm transition-colors hover:bg-[#25372b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              aria-label={`Next image of ${project.title}`}
+              className="flex h-9 w-9 items-center justify-center border border-white/70 bg-neutral-900/70 text-white backdrop-blur-sm transition-colors hover:bg-neutral-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
             >
-              <ChevronRight size={17} strokeWidth={1.5} />
+              <ChevronRight size={16} strokeWidth={1.5} />
             </button>
           </div>
         )}
       </div>
 
-      {/* Thumbnail navigation */}
+      {/* Image indicators */}
 
-      {images.length > 1 && (
-        <div className="mt-4 flex items-center justify-between gap-4">
-          <div className="flex gap-2 sm:gap-3">
-            {images.map((image, index) => (
-              <button
-                key={image.src}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                aria-label={`Show image ${index + 1} of ${label}`}
-                aria-current={activeIndex === index ? "true" : undefined}
-                className={`relative h-[58px] w-[76px] overflow-hidden bg-[#deded4] transition-all duration-300 sm:h-[68px] sm:w-[92px] ${
-                  activeIndex === index
-                    ? "opacity-100 ring-1 ring-[#71836a] ring-offset-2 ring-offset-[#e9e9e1]"
-                    : "opacity-55 hover:opacity-100"
-                }`}
-              >
-                <Image
-                  src={image.src}
-                  alt=""
-                  fill
-                  sizes="92px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-
-          <span className="hidden font-sans text-[9px] font-medium uppercase tracking-[0.13em] text-[#85877d] sm:inline">
-            SELECT A VIEW
-          </span>
+      <div className="mt-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          {project.images.map((image, index) => (
+            <button
+              key={image.src}
+              type="button"
+              onClick={() => setActiveIndex(index)}
+              aria-label={`Show image ${index + 1} of ${project.title}`}
+              aria-current={activeIndex === index ? "true" : undefined}
+              className={`h-1 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                activeIndex === index
+                  ? "w-7 bg-neutral-900"
+                  : "w-3 bg-neutral-900/20 hover:bg-neutral-900/50"
+              }`}
+            />
+          ))}
         </div>
-      )}
+      </div>
     </div>
   );
 }
@@ -577,11 +429,9 @@ function ProjectGallery({
 function BeforeAfter({
   before,
   after,
-  reducedMotion,
 }: {
   before: string;
   after: string;
-  reducedMotion: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState(50);
@@ -646,19 +496,23 @@ function BeforeAfter({
     }
 
     event.preventDefault();
+
     setPosition(Math.min(100, Math.max(0, nextPosition)));
   };
 
   return (
     <div className="w-full">
+
+      {/* Comparison image */}
+
       <div
         ref={containerRef}
-        className="relative aspect-[4/3] cursor-ew-resize touch-none select-none overflow-hidden bg-[#deded4] sm:aspect-[16/10]"
+        className="relative aspect-[4/3] cursor-ew-resize touch-none select-none overflow-hidden bg-neutral-200 sm:aspect-[16/10]"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onKeyDown={handleKeyDown}
         role="slider"
-        aria-label="Compare garden before and after transformation"
+        aria-label="Compare the original and completed garden"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(position)}
@@ -704,7 +558,7 @@ function BeforeAfter({
         {/* Slider handle */}
 
         <div
-          className="pointer-events-none absolute top-1/2 z-20 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-[#25372b]/85 text-white shadow-lg backdrop-blur-sm sm:h-12 sm:w-12"
+          className="pointer-events-none absolute top-1/2 z-20 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-neutral-900/85 text-white shadow-lg backdrop-blur-sm sm:h-12 sm:w-12"
           style={{ left: `${position}%` }}
           aria-hidden="true"
         >
@@ -713,28 +567,12 @@ function BeforeAfter({
 
         {/* Labels */}
 
-        <span className="pointer-events-none absolute left-4 top-4 z-20 bg-[#25372b]/75 px-3 py-2 font-sans text-[9px] font-medium tracking-[0.15em] text-white backdrop-blur-sm">
+        <span className="pointer-events-none absolute left-4 top-4 z-20 bg-neutral-900/75 px-3 py-2 text-[10px] font-medium tracking-[0.12em] text-white backdrop-blur-sm">
           BEFORE
         </span>
 
-        <span className="pointer-events-none absolute right-4 top-4 z-20 bg-[#f4f1eb]/90 px-3 py-2 font-sans text-[9px] font-medium tracking-[0.15em] text-[#25372b] backdrop-blur-sm">
+        <span className="pointer-events-none absolute right-4 top-4 z-20 bg-[#f4f1eb]/90 px-3 py-2 text-[10px] font-medium tracking-[0.12em] text-neutral-900 backdrop-blur-sm">
           AFTER
-        </span>
-      </div>
-
-      {/* Slider caption */}
-
-      <div className="mt-4 flex items-center justify-between gap-3">
-        <span className={`${metadataClass} text-[#85877d]`}>
-          ORIGINAL
-        </span>
-
-        <span className="text-center font-sans text-[9px] font-medium uppercase tracking-[0.12em] text-[#85877d]">
-          {reducedMotion ? "DRAG TO COMPARE" : "DRAG TO EXPLORE"}
-        </span>
-
-        <span className={`${metadataClass} text-[#85877d]`}>
-          FINISHED
         </span>
       </div>
     </div>
