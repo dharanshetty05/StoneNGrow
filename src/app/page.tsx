@@ -13,7 +13,7 @@ import WhyStoneNGrow from "@/components/WhyStoneNGrow";
 export default function Home() {
   return (
     <>
-      <StoneGroveNavbar />
+      {/* <StoneGroveNavbar /> */}
       
       <main>
         <Hero />
