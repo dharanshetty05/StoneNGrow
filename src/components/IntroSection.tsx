@@ -13,6 +13,13 @@ const description =
 
 const words = description.split(" ");
 
+const highlightedWords = new Set([
+  "careful",
+  "planning,",
+  "skilled",
+  "craftsmanship",
+]);
+
 const wordVariants = {
   hidden: {
     opacity: 0,
@@ -50,7 +57,6 @@ export default function IntroSection() {
       className="bg-[#f3f1e9] px-6 pt-24 pb-8 sm:px-8 sm:pt-28 sm:pb-10 lg:px-12 lg:pt-32 lg:pb-4"
     >
       <div className="mx-auto max-w-[1400px]">
-
         <div className="mx-auto max-w-[1080px]">
 
           {/* CENTRAL STATEMENT */}
@@ -79,7 +85,11 @@ export default function IntroSection() {
               <motion.span
                 key={`${word}-${index}`}
                 variants={wordVariants}
-                className="mr-[0.22em] inline-block"
+                className={`mr-[0.22em] inline-block ${
+                  highlightedWords.has(word)
+                    ? "text-[#315c3b]"
+                    : ""
+                }`}
                 aria-hidden="true"
               >
                 {word}
@@ -111,11 +121,10 @@ export default function IntroSection() {
               delay: shouldReduceMotion ? 0 : 1.5,
               ease,
             }}
-            className="mx-auto mt-12 h-px w-12 origin-center bg-[#71836a]"
+            className="mx-auto mt-12 h-px w-12 origin-center bg-[#315c3b]"
           />
 
         </div>
-
       </div>
     </section>
   );
