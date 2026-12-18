@@ -70,8 +70,7 @@ export default function ServicesSection() {
   }, []);
 
   /* ====================================================================== */
-  /* MOBILE / TABLET CARDS                                                  */
-  /* Existing implementation preserved                                     */
+  /* MOBILE / TABLET SERVICE CARDS                                          */
   /* ====================================================================== */
 
   const renderServiceCard = (
@@ -147,7 +146,7 @@ export default function ServicesSection() {
       <div className="mx-auto max-w-[1400px]">
 
         {/* ================================================================ */}
-        {/* DESKTOP HEADING                                                  */}
+        {/* SECTION HEADING                                                  */}
         {/* ================================================================ */}
 
         <div
@@ -159,12 +158,18 @@ export default function ServicesSection() {
         >
           <h2
             id="services-heading"
-            className="max-w-[850px] text-4xl font-semibold leading-[1.08] tracking-[-0.05em] text-[#25372b] sm:text-5xl lg:text-[3rem] xl:text-[4.25rem]"
+            className="max-w-[850px] text-4xl font-semibold leading-[1.08] tracking-[-0.05em] text-[#25372b] sm:text-5xl lg:text-[2.75rem] xl:text-[4.1rem]"
           >
             Outdoor spaces,
             <br />
+
             thoughtfully{" "}
-            <span className="whitespace-nowrap font-normal italic text-[#71836a]">
+
+            <span className="font-normal italic text-[#71836a] lg:hidden">
+              brought to life.
+            </span>
+
+            <span className="hidden whitespace-nowrap font-semibold not-italic text-[#425747] lg:inline">
               brought to life.
             </span>
           </h2>
@@ -177,20 +182,21 @@ export default function ServicesSection() {
         </div>
 
         {/* ================================================================ */}
-        {/* DESKTOP INTERACTIVE SHOWCASE                                     */}
+        {/* DESKTOP: INTEGRATED SERVICE EXPLORER                             */}
         {/* ================================================================ */}
 
         <div
-          className={`mx-6 mt-14 grid gap-9 transition-all duration-1000 delay-200 sm:mx-8 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14 xl:mx-0 xl:gap-20 ${
+          className={`mx-6 mt-14 overflow-hidden rounded-[3px] border border-[#25372b]/10 bg-[#faf9f6] transition-all duration-1000 delay-200 sm:mx-8 lg:mx-8 lg:mt-20 xl:mx-0 ${
             isVisible
               ? "translate-y-0 opacity-100"
               : "translate-y-6 opacity-0"
           } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none`}
         >
-          {/* Featured Image */}
+          <div className="grid lg:grid-cols-[1.08fr_0.92fr]">
 
-          <div className="min-w-0">
-            <div className="relative aspect-[1.12/1] overflow-hidden bg-[#e8e5dd]">
+            {/* Featured Image */}
+
+            <div className="relative min-h-[420px] overflow-hidden bg-[#e8e5dd] lg:min-h-[540px] xl:min-h-[570px]">
               {services.map((service, index) => (
                 <div
                   key={service.number}
@@ -206,71 +212,78 @@ export default function ServicesSection() {
                     alt={activeService === index ? service.alt : ""}
                     fill
                     priority={index === 0}
-                    sizes="(min-width: 1280px) 650px, (min-width: 1024px) 55vw, 100vw"
+                    sizes="(min-width: 1280px) 700px, (min-width: 1024px) 55vw, 100vw"
                     className="object-cover"
                   />
                 </div>
               ))}
             </div>
-          </div>
 
-          {/* Service Navigation */}
+            {/* Service Selection */}
 
-          <div className="min-w-0">
-            {services.map((service, index) => {
-              const isActive = activeService === index;
+            <div className="flex flex-col justify-center px-5 py-6 sm:px-7 lg:px-6 lg:py-8 xl:px-9 xl:py-10">
 
-              return (
-                <button
-                  key={service.number}
-                  type="button"
-                  onMouseEnter={() => setActiveService(index)}
-                  onFocus={() => setActiveService(index)}
-                  onClick={() => setActiveService(index)}
-                  aria-pressed={isActive}
-                  aria-label={`${service.title}: show service photograph`}
-                  className="group/service-row block w-full border-b border-neutral-900/15 py-6 text-left first:border-t lg:py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#71836a]"
-                >
-                  <div className="grid grid-cols-[30px_1fr] gap-4 sm:gap-5">
+              {services.map((service, index) => {
+                const isActive = activeService === index;
 
-                    {/* Number */}
-
+                return (
+                  <button
+                    key={service.number}
+                    type="button"
+                    onMouseEnter={() => setActiveService(index)}
+                    onFocus={() => setActiveService(index)}
+                    onClick={() => setActiveService(index)}
+                    aria-pressed={isActive}
+                    aria-label={`${service.title}: show service photograph`}
+                    className={`group/service-row relative block w-full rounded-[3px] px-4 py-5 text-left transition-colors duration-300 sm:px-5 sm:py-6 xl:py-7 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#71836a] ${
+                      isActive
+                        ? "bg-[#e9eee5]"
+                        : "bg-transparent hover:bg-[#f0efe9]"
+                    }`}
+                  >
                     <span
-                      className={`pt-1 text-xs tabular-nums transition-colors duration-300 ${
-                        isActive
-                          ? "text-[#71836a]"
-                          : "text-neutral-400"
+                      aria-hidden="true"
+                      className={`absolute bottom-4 left-0 top-4 w-[3px] bg-[#71836a] transition-opacity duration-300 ${
+                        isActive ? "opacity-100" : "opacity-0"
                       }`}
-                    >
-                      {service.number}
-                    </span>
+                    />
 
-                    {/* Title and Description */}
-
-                    <div>
-                      <h3
-                        className={`text-[22px] font-medium leading-tight tracking-[-0.04em] transition-colors duration-300 sm:text-[25px] xl:text-[28px] ${
+                    <div className="grid grid-cols-[30px_1fr] gap-3 sm:gap-4">
+                      <span
+                        className={`pt-1 text-xs tabular-nums transition-colors duration-300 ${
                           isActive
-                            ? "text-[#25372b]"
-                            : "text-[#77776f] group-hover/service:text-[#25372b]"
+                            ? "text-[#71836a]"
+                            : "text-neutral-400"
                         }`}
                       >
-                        {service.title}
-                      </h3>
+                        {service.number}
+                      </span>
 
-                      <p className="mt-2.5 max-w-[390px] text-[13px] leading-[1.8] text-neutral-500 sm:text-sm">
-                        {service.description}
-                      </p>
+                      <div className="min-w-0">
+                        <h3
+                          className={`text-[21px] font-medium leading-tight tracking-[-0.04em] transition-colors duration-300 sm:text-[23px] xl:text-[26px] ${
+                            isActive
+                              ? "text-[#25372b]"
+                              : "text-[#77776f] group-hover/service:text-[#25372b]"
+                          }`}
+                        >
+                          {service.title}
+                        </h3>
+
+                        <p className="mt-2.5 max-w-[390px] text-[13px] leading-[1.8] text-neutral-500 sm:text-sm">
+                          {service.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </button>
-              );
-            })}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
         {/* ================================================================ */}
-        {/* DESKTOP FINAL CTA                                                */}
+        {/* DESKTOP: FINAL CTA                                               */}
         {/* ================================================================ */}
 
         <div
@@ -280,31 +293,39 @@ export default function ServicesSection() {
               : "translate-y-5 opacity-0"
           } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none`}
         >
-          <div className="bg-[#25372b] px-7 py-9 sm:px-10 sm:py-10 lg:px-14 lg:py-12">
-            <div className="grid gap-7 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="bg-[#e9eee5] px-7 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
+            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+
+              {/* CTA Copy */}
+
               <div className="max-w-[650px]">
-                <h3 className="text-3xl font-medium leading-[1.12] tracking-[-0.04em] text-[#f4f1eb] sm:text-4xl lg:text-[2.75rem]">
+                <h3 className="text-3xl font-medium leading-[1.12] tracking-[-0.045em] text-[#25372b] sm:text-4xl lg:text-[2.75rem]">
                   Let&apos;s talk about your garden.
                 </h3>
 
-                <p className="mt-4 max-w-md text-sm leading-7 text-white/65">
+                <p className="mt-4 max-w-md text-sm leading-7 text-[#666e65]">
                   Tell us what you have in mind. We&apos;d love to hear about
                   your project.
                 </p>
               </div>
 
+              {/* CTA Button */}
+
               <Link
                 href="/contact"
-                className="group/final-cta inline-flex w-fit shrink-0 items-center gap-4 border-b border-white/40 pb-3 text-sm font-medium text-[#f4f1eb] transition-colors duration-300 hover:border-[#b5c1a8] hover:text-[#b5c1a8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-4 focus-visible:ring-offset-[#25372b]"
+                className="group/cta inline-flex w-fit shrink-0 items-center gap-5 rounded-full bg-[#28613d] py-1.5 pl-6 pr-1.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#204f32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28613d] focus-visible:ring-offset-4 focus-visible:ring-offset-[#e9eee5]"
               >
-                Start a conversation
+                <span>Start a conversation</span>
 
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="h-5 w-5 transition-transform duration-300 group-hover/final-cta:translate-x-1 group-hover/final-cta:-translate-y-1 motion-reduce:transition-none"
-                  strokeWidth={1.4}
-                />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f4f1eb] text-[#28613d] transition-transform duration-300 group-hover/cta:scale-105 motion-reduce:transition-none">
+                  <ArrowUpRight
+                    aria-hidden="true"
+                    className="h-[17px] w-[17px] transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none"
+                    strokeWidth={1.7}
+                  />
+                </span>
               </Link>
+
             </div>
           </div>
         </div>
@@ -360,15 +381,17 @@ export default function ServicesSection() {
 
           <Link
             href="/contact"
-            className="group/cta inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-neutral-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f1eb]"
+            className="group/cta inline-flex w-fit shrink-0 items-center gap-4 rounded-full bg-[#28613d] py-1.5 pl-5 pr-1.5 text-sm font-medium text-white transition-colors duration-300 hover:bg-[#204f32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#28613d] focus-visible:ring-offset-4 focus-visible:ring-offset-[#f4f1eb]"
           >
-            Tell us about your garden
+            <span>Tell us about your garden</span>
 
-            <ArrowUpRight
-              aria-hidden="true"
-              className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none"
-              strokeWidth={1.5}
-            />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f4f1eb] text-[#28613d] transition-transform duration-300 group-hover/cta:scale-105 motion-reduce:transition-none">
+              <ArrowUpRight
+                aria-hidden="true"
+                className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5 motion-reduce:transition-none"
+                strokeWidth={1.7}
+              />
+            </span>
           </Link>
         </div>
 
